@@ -185,7 +185,7 @@ export function App() {
                     <TextField
                       field="email"
                       label="Email address"
-                      hint="We will send your decision to this address"
+                      hint="Use a made-up address, such as test@example.ie. This demo sends no email."
                       type="email"
                     />
                   </>
