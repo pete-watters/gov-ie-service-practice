@@ -35,7 +35,17 @@ const MAX_ATTEMPTS = 10;
  * The hosted demo's services sleep when idle and return 503 while they start.
  * Retry those responses, and network failures, for about 20 seconds.
  */
-export async function fetchWithRetry(input: string, init: RequestInit = {}, delayMs = 2000): Promise<Response> {
+export interface RetryOptions {
+  /** Called before each retry, so the page can say the service is starting. */
+  onRetry?: () => void;
+  delayMs?: number;
+}
+
+export async function fetchWithRetry(
+  input: string,
+  init: RequestInit = {},
+  { onRetry, delayMs = 2000 }: RetryOptions = {},
+): Promise<Response> {
   for (let attempt = 1; ; attempt += 1) {
     const last = attempt === MAX_ATTEMPTS;
     try {
@@ -48,12 +58,13 @@ export async function fetchWithRetry(input: string, init: RequestInit = {}, dela
         throw error;
       }
     }
+    onRetry?.();
     await new Promise((resolve) => setTimeout(resolve, delayMs));
   }
 }
 
-export async function fetchSchools(): Promise<School[]> {
-  const response = await fetchWithRetry('/api/schools');
+export async function fetchSchools(options?: RetryOptions): Promise<School[]> {
+  const response = await fetchWithRetry('/api/schools', {}, options);
   if (!response.ok) {
     throw new Error('Could not load schools');
   }
@@ -64,12 +75,15 @@ export async function fetchSchools(): Promise<School[]> {
   return body;
 }
 
-export async function postApplication(fields: ApplicationFields): Promise<SubmittedApplication> {
+export async function postApplication(
+  fields: ApplicationFields,
+  options?: RetryOptions,
+): Promise<SubmittedApplication> {
   const response = await fetchWithRetry('/api/applications', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(fields),
-  });
+  }, options);
   if (!response.ok) {
     throw new Error('Your application could not be submitted. Try again later.');
   }

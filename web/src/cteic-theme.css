@@ -57,3 +57,264 @@
 .cteic-footer {
   margin: 0;
 }
+
+/* Page frame: the footer always sits at the bottom, however short the page */
+
+body {
+  background: var(--cteic-light);
+  color: #1a1a1a;
+}
+
+#root {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  min-height: 100dvh;
+}
+
+.cteic-page {
+  flex: 1 0 auto;
+}
+
+.cteic-main {
+  padding-bottom: 3rem;
+}
+
+.cteic-main p {
+  max-width: 75ch;
+}
+
+/* Accessibility helpers */
+
+.cteic-visually-hidden {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.cteic-skip-link {
+  position: absolute;
+  left: 1rem;
+  top: -4rem;
+  z-index: 100;
+  padding: 0.75rem 1rem;
+  background: #ffdd00;
+  color: #0b0c0c;
+  font-weight: 700;
+  text-decoration: underline;
+}
+
+.cteic-skip-link:focus {
+  top: 1rem;
+  outline: 3px solid #0b0c0c;
+}
+
+.cteic-main:focus,
+.cteic-step-heading:focus,
+.cteic-status-heading:focus,
+.cteic-confirmation-heading:focus,
+.cteic-error-summary:focus {
+  outline: none;
+}
+
+.cteic-error-summary:focus > * {
+  outline: 3px solid #ffdd00;
+  outline-offset: 2px;
+}
+
+/* Layout: the form keeps to two thirds of the page, as the design system advises */
+
+.cteic-intro {
+  max-width: 48rem;
+  margin: 2rem 0 1.5rem;
+}
+
+.cteic-intro h1 {
+  margin: 0 0 0.75rem;
+  color: var(--cteic-navy);
+}
+
+.cteic-panel {
+  max-width: 44rem;
+  background: #fff;
+  border: 1px solid var(--cteic-line);
+  border-top: 4px solid var(--cteic-navy);
+  border-radius: 4px;
+  padding: 1.5rem;
+  margin-top: 2rem;
+}
+
+.cteic-step-heading {
+  font-size: 1.75rem;
+  line-height: 1.25;
+  font-weight: 700;
+  color: var(--cteic-navy);
+  margin: 0 0 1rem;
+}
+
+.cteic-panel input[type='text'],
+.cteic-panel input[type='email'] {
+  max-width: 32rem;
+}
+
+.cteic-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  margin-top: 1.5rem;
+}
+
+.cteic-summary {
+  margin: 0 0 1rem;
+  border-top: 1px solid var(--cteic-line);
+}
+
+.cteic-summary > div {
+  display: grid;
+  grid-template-columns: minmax(8rem, 30%) 1fr;
+  gap: 1rem;
+  padding: 0.75rem 0;
+  border-bottom: 1px solid var(--cteic-line);
+}
+
+.cteic-summary dt {
+  font-weight: 700;
+}
+
+.cteic-summary dd {
+  margin: 0;
+}
+
+.cteic-confirmation {
+  max-width: 44rem;
+  margin-top: 2rem;
+  padding: 2rem;
+  background: var(--cteic-navy);
+  color: #fff;
+  border-radius: 4px;
+  border-bottom: 4px solid var(--cteic-lime);
+}
+
+.cteic-confirmation-heading {
+  font-size: 2rem;
+  font-weight: 700;
+  margin: 0 0 0.5rem;
+}
+
+.cteic-confirmation-reference {
+  font-size: 1.25rem;
+  margin: 0 0 1rem;
+}
+
+.cteic-confirmation p {
+  color: #fff;
+}
+
+@media (max-width: 40rem) {
+  .cteic-panel {
+    padding: 1rem;
+  }
+
+  .cteic-actions > * {
+    flex: 1 1 100%;
+  }
+
+  .cteic-summary > div {
+    grid-template-columns: 1fr;
+    gap: 0.25rem;
+  }
+}
+
+/* Motion, in the style of petewatters.ie. All of it stops for reduced motion. */
+
+:root {
+  --cteic-ease-out-soft: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes cteic-fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes cteic-spin {
+  to {
+    transform: rotateY(360deg);
+  }
+}
+
+.cteic-reveal {
+  animation: cteic-fade-up 0.6s var(--cteic-ease-out-soft) both;
+}
+
+.cteic-loader {
+  display: flex;
+  gap: 1rem;
+  align-items: center;
+  margin: 1rem 0;
+  padding: 1rem 1.25rem;
+  background: #fff;
+  border-left: 4px solid var(--cteic-lime);
+  perspective: 800px;
+}
+
+.cteic-loader-mark {
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 50%;
+  background: var(--cteic-navy);
+  color: var(--cteic-lime);
+  font-weight: 700;
+  font-size: 1.25rem;
+  box-shadow:
+    0 0 0 2px rgba(154, 205, 50, 0.3),
+    0 0 24px rgba(154, 205, 50, 0.45);
+  animation: cteic-spin 1.3s cubic-bezier(0.5, 0, 0.5, 1) infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cteic-reveal,
+  .cteic-loader-mark {
+    animation: none;
+  }
+}
+
+/* Status pages */
+
+.cteic-status-page {
+  max-width: 40rem;
+  margin: 2rem 0;
+}
+
+.cteic-status-page p {
+  margin: 0 0 1.25rem;
+}
+
+.cteic-status-heading {
+  font-size: clamp(2rem, 5vw, 3rem);
+  line-height: 1.15;
+  font-weight: 700;
+  color: var(--cteic-navy);
+  margin: 0 0 1rem;
+}
+
+/* Error summary entries are links to the fields, so they must look like links. */
+.cteic-error-summary a {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}
