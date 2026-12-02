@@ -1,10 +1,16 @@
 import { defineConfig, devices } from '@playwright/test';
 
+// Set BASE_URL to run the suite against a deployed copy instead of local servers.
+const deployedUrl = process.env.BASE_URL;
+
 export default defineConfig({
   testDir: './e2e',
-  use: { baseURL: 'http://localhost:5180' },
+  timeout: deployedUrl ? 120_000 : 30_000,
+  // A sleeping container takes several seconds to start, so allow for it on a deployed copy.
+  expect: { timeout: deployedUrl ? 30_000 : 5_000 },
+  use: { baseURL: deployedUrl ?? 'http://localhost:5180' },
   projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'], channel: process.env.PW_CHANNEL ?? 'chrome' } }],
-  webServer: [
+  webServer: deployedUrl ? [] : [
     {
       command: 'cd .. && ./mvnw -q -pl schools-service spring-boot:run',
       port: 8092,
@@ -18,7 +24,7 @@ export default defineConfig({
       reuseExistingServer: !process.env.CI,
     },
     {
-      command: 'pnpm dev',
+      command: process.env.CI ? 'pnpm exec webpack serve --mode production' : 'pnpm dev',
       port: 5180,
       reuseExistingServer: !process.env.CI,
     },

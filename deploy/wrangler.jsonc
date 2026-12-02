@@ -1,0 +1,36 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "transport-demo",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-11-20",
+  "observability": { "enabled": true },
+  "assets": {
+    "directory": "../web/dist",
+    "binding": "ASSETS",
+    "not_found_handling": "single-page-application",
+    "run_worker_first": true
+  },
+  "containers": [
+    {
+      "class_name": "SchoolsContainer",
+      "image": "../schools-service/Dockerfile",
+      "image_build_context": "../schools-service",
+      "instance_type": "standard-1",
+      "max_instances": 1
+    },
+    {
+      "class_name": "ApplicationsContainer",
+      "image": "../applications-service/Dockerfile",
+      "image_build_context": "../applications-service",
+      "instance_type": "standard-1",
+      "max_instances": 1
+    }
+  ],
+  "durable_objects": {
+    "bindings": [
+      { "name": "SCHOOLS", "class_name": "SchoolsContainer" },
+      { "name": "APPLICATIONS", "class_name": "ApplicationsContainer" }
+    ]
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["SchoolsContainer", "ApplicationsContainer"] }]
+}

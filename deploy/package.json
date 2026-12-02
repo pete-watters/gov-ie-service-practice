@@ -1,0 +1,19 @@
+{
+  "name": "transport-demo-deploy",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "cd .. && ./mvnw -B -q -DskipTests package && pnpm --dir web build",
+    "dev": "wrangler dev",
+    "deploy": "pnpm build && wrangler deploy",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "5.20261129.1",
+    "typescript": "6.0.3",
+    "wrangler": "4.170.0"
+  },
+  "dependencies": {
+    "@cloudflare/containers": "0.3.7"
+  }
+}
