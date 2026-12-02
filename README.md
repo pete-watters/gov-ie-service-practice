@@ -37,6 +37,16 @@ The front end calls both services through the webpack dev server proxy. The appl
 | Front-end unit testing | Vitest in `web/src/*.test.ts` |
 | End-to-end testing | Playwright with axe (WCAG 2.2 AA rules) in `web/e2e/` |
 
+## Accessibility, layout and motion
+
+- WCAG 2.2 AA plus axe best-practice rules run on every step, the error state, the confirmation and both status pages.
+- Each step's heading takes focus when it opens, and the page title names the step. A failed Continue moves focus to an error summary that links to each field.
+- A skip link, and a polite live region for submitting, starting services and the confirmation.
+- The form keeps to two thirds of the page. On phones the buttons and the check-your-answers list stack, with no sideways scrolling at 320 pixels.
+- The footer sits at the bottom of short pages.
+- Motion follows petewatters.ie: a soft fade-up as each step arrives, and a spinning Cteic mark while a service starts. All of it stops under `prefers-reduced-motion`.
+- Unknown addresses return a 404 status with the design system's "Page not found" page. If the services do not start, the "Service unavailable" page offers Try again.
+
 ## Run it
 
 Needs Java 17, Node 22 or later, pnpm and Google Chrome.
