@@ -28,8 +28,32 @@ export function isSubmittedApplication(value: unknown): value is SubmittedApplic
   return isRecord(value) && typeof value.id === 'number' && typeof value.status === 'string';
 }
 
+const RETRY_STATUSES = new Set([502, 503, 504]);
+const MAX_ATTEMPTS = 10;
+
+/**
+ * The hosted demo's services sleep when idle and return 503 while they start.
+ * Retry those responses, and network failures, for about 20 seconds.
+ */
+export async function fetchWithRetry(input: string, init: RequestInit = {}, delayMs = 2000): Promise<Response> {
+  for (let attempt = 1; ; attempt += 1) {
+    const last = attempt === MAX_ATTEMPTS;
+    try {
+      const response = await fetch(input, init);
+      if (!RETRY_STATUSES.has(response.status) || last) {
+        return response;
+      }
+    } catch (error) {
+      if (last) {
+        throw error;
+      }
+    }
+    await new Promise((resolve) => setTimeout(resolve, delayMs));
+  }
+}
+
 export async function fetchSchools(): Promise<School[]> {
-  const response = await fetch('/api/schools');
+  const response = await fetchWithRetry('/api/schools');
   if (!response.ok) {
     throw new Error('Could not load schools');
   }
@@ -41,7 +65,7 @@ export async function fetchSchools(): Promise<School[]> {
 }
 
 export async function postApplication(fields: ApplicationFields): Promise<SubmittedApplication> {
-  const response = await fetch('/api/applications', {
+  const response = await fetchWithRetry('/api/applications', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(fields),
