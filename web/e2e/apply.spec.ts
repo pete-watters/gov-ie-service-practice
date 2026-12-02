@@ -1,5 +1,13 @@
 import AxeBuilder from '@axe-core/playwright';
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
+
+// WCAG 2.2 AA plus axe best practice, not just axe's defaults.
+const AXE_TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'];
+
+async function expectNoAxeViolations(page: Page) {
+  const results = await new AxeBuilder({ page }).withTags(AXE_TAGS).analyze();
+  expect(results.violations.map((violation) => `${violation.id}: ${violation.help}`)).toEqual([]);
+}
 
 test('a parent applies for a school transport place', async ({ page }) => {
   await page.goto('/');
@@ -13,7 +21,9 @@ test('a parent applies for a school transport place', async ({ page }) => {
   await page.getByRole('button', { name: 'Continue' }).click();
 
   await page.getByLabel("Child's full name").fill('Cian Byrne');
-  await page.getByRole('combobox', { name: 'School' }).selectOption({ label: 'Scoil Bhríde, Dublin' });
+  await page.getByRole('combobox', { name: 'School' }).fill('Bhríde');
+  await page.getByRole('option', { name: 'Scoil Bhríde, Dublin' }).click();
+  await expectNoAxeViolations(page);
   await page.getByRole('button', { name: 'Continue' }).click();
 
   await expect(page.getByText('Check your answers before you submit.')).toBeVisible();
@@ -26,6 +36,5 @@ test('a parent applies for a school transport place', async ({ page }) => {
 test('the first step has no detectable accessibility violations', async ({ page }) => {
   await page.goto('/');
   await expect(page.getByLabel('Your full name')).toBeVisible();
-  const results = await new AxeBuilder({ page }).analyze();
-  expect(results.violations.map((violation) => violation.id)).toEqual([]);
+  await expectNoAxeViolations(page);
 });

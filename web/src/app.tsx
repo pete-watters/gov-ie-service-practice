@@ -1,23 +1,23 @@
+import Autocomplete from '@mui/material/Autocomplete';
+import MuiTextField from '@mui/material/TextField';
 import {
   Alert,
   Button,
   Container,
-  Footer,
   FormField,
   FormFieldError,
   FormFieldHint,
   FormFieldLabel,
-  Header,
   Heading,
   InputText,
   Paragraph,
   PhaseBanner,
   ProgressStepper,
-  SelectItem,
-  Select,
   StepItem,
 } from '@ogcio/design-system-react';
+import { Footer, FooterSection, Header, HeaderSection, HeaderTitle } from '@ogcio/design-system-react/next';
 import { useEffect, type ChangeEvent, type FormEvent } from 'react';
+import type { School } from './api';
 import { useDispatch, useSelector } from 'react-redux';
 import {
   fieldChanged,
@@ -73,22 +73,29 @@ function SchoolField() {
   return (
     <FormField>
       <FormFieldLabel htmlFor="schoolId" text="School" />
+      <FormFieldHint text="Start typing the school's name or county." />
       {error ? <FormFieldError text={error} /> : null}
-      <Select
+      {/* MUI Autocomplete: searching beats scrolling a long list of schools. */}
+      <Autocomplete<School>
         id="schoolId"
-        name="schoolId"
-        value={value}
-        onChange={(event: ChangeEvent<HTMLSelectElement>) =>
-          dispatch(fieldChanged({ field: 'schoolId', value: event.target.value }))
-        }
-      >
-        <SelectItem value="">Select a school</SelectItem>
-        {schools.map((school) => (
-          <SelectItem key={school.id} value={school.id}>
-            {school.name}, {school.county}
-          </SelectItem>
-        ))}
-      </Select>
+        options={schools}
+        value={schools.find((school) => school.id === value) ?? null}
+        getOptionLabel={(school) => `${school.name}, ${school.county}`}
+        isOptionEqualToValue={(option, selected) => option.id === selected.id}
+        onChange={(_event, school) => dispatch(fieldChanged({ field: 'schoolId', value: school?.id ?? '' }))}
+        renderInput={(params) => (
+          <MuiTextField
+            {...params}
+            name="schoolId"
+            error={Boolean(error)}
+            slotProps={{
+              ...params.slotProps,
+              htmlInput: { ...params.slotProps.htmlInput, 'aria-invalid': error ? true : undefined },
+            }}
+          />
+        )}
+        sx={{ maxWidth: '32rem' }}
+      />
     </FormField>
   );
 }
@@ -133,10 +140,22 @@ export function App() {
 
   return (
     <>
-      <Header title="School transport" />
+      <Header>
+        <HeaderSection>
+          <HeaderTitle>
+            <span className="cteic-wordmark">
+              Transport demo <span>by Cteic</span>
+            </span>
+          </HeaderTitle>
+        </HeaderSection>
+      </Header>
+      <div className="cteic-brand-bar" />
       <Container>
         <main>
-          <PhaseBanner level="Beta">This is a practice service. It is not a real government service.</PhaseBanner>
+          <PhaseBanner level="Alpha">
+            This is a demo built by Cteic to show the design system. It is not a government service. Do not enter real
+            details: anything you submit is deleted when the demo restarts.
+          </PhaseBanner>
           <Heading as="h1">Apply for a school transport place</Heading>
 
           {submitted ? (
@@ -201,7 +220,11 @@ export function App() {
           )}
         </main>
       </Container>
-      <Footer />
+      <Footer>
+        <FooterSection>
+          <p className="cteic-footer">A demo by Cteic. Not affiliated with any government department.</p>
+        </FooterSection>
+      </Footer>
     </>
   );
 }

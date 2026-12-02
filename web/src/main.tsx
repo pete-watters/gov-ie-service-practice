@@ -1,11 +1,20 @@
+import '@fontsource/lato/400.css';
+import '@fontsource/lato/700.css';
 import '@ogcio/design-system-react/styles.css';
 import '@ogcio/theme-govie/theme.css';
+import './cteic-theme.css';
 
+import { createTheme, ThemeProvider } from '@mui/material/styles';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { Provider } from 'react-redux';
 import { App } from './app';
 import { store } from './store';
+
+const muiTheme = createTheme({
+  palette: { primary: { main: '#062033' }, error: { main: '#b10e1e' } },
+  typography: { fontFamily: 'Lato, Arial, sans-serif' },
+});
 
 const root = document.getElementById('root');
 if (!root) {
@@ -15,7 +24,9 @@ if (!root) {
 createRoot(root).render(
   <StrictMode>
     <Provider store={store}>
-      <App />
+      <ThemeProvider theme={muiTheme}>
+        <App />
+      </ThemeProvider>
     </Provider>
   </StrictMode>,
 );

@@ -18,7 +18,7 @@ export default defineConfig({
       reuseExistingServer: !process.env.CI,
     },
     {
-      command: 'pnpm dev',
+      command: process.env.CI ? 'pnpm exec webpack serve --mode production' : 'pnpm dev',
       port: 5180,
       reuseExistingServer: !process.env.CI,
     },
