@@ -95,3 +95,7 @@ Docker must be running. The script builds both jars and the web bundle, then Wra
 - The design system React library is alpha. Versions are pinned in `web/package.json`.
 - The school search uses MUI's `Autocomplete`, labelled by the design system's `FormFieldLabel`, so the two libraries share one form.
 - webpack passes its mode to Babel. Without that, Babel 8 compiles development JSX into the production bundle and the page renders blank.
+
+## Licence
+
+MIT. See [LICENSE](LICENSE).
